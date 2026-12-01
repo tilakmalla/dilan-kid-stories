@@ -1,0 +1,36 @@
+<main id="main" class="reader-shell">
+  <a class="back-link" href="../index.html">← Back to all stories</a>
+  <article>
+    <header class="story-hero">
+      {{illustration}}
+      <h1>{{story_title}}</h1>
+      <p class="byline">
+        Written by {{author}} · {{reading_time}} min read ·
+        <span data-read-count>0</span> <span data-read-label>reads</span>
+      </p>
+    </header>
+    <div class="story-body">
+      {{story_body}}
+    </div>
+    <section class="reactions" data-story-slug="{{story_slug}}" aria-labelledby="reactions-title">
+      <div>
+        <p class="reaction-eyebrow">A little encouragement</p>
+        <h2 id="reactions-title">Send Dilan some story love</h2>
+        <p class="reaction-status" role="status" aria-live="polite">Loading reactions…</p>
+      </div>
+      <div class="reaction-buttons">
+        <button class="reaction-button" type="button" data-reaction="thumbsUp" aria-pressed="false">
+          <span aria-hidden="true">👍</span>
+          <span>Great story</span>
+          <span class="reaction-count" data-reaction-count="thumbsUp">0</span>
+        </button>
+        <button class="reaction-button" type="button" data-reaction="heart" aria-pressed="false">
+          <span aria-hidden="true">❤️</span>
+          <span>Loved it</span>
+          <span class="reaction-count" data-reaction-count="heart">0</span>
+        </button>
+      </div>
+    </section>
+  </article>
+</main>
+

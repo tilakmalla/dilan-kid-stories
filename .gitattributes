@@ -1,0 +1,13 @@
+# Use LF everywhere so scripts run on macOS/Linux (PowerShell also accepts LF).
+* text=auto eol=lf
+
+*.sh   text eol=lf
+*.ps1  text eol=lf
+
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.zip  binary
