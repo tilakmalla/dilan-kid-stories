@@ -10,17 +10,18 @@ Create a `.txt` file in `stories/`:
 
 ```text
 Title: The Story Title
-Author: Dilan
-Summary: A short catalogue description.
-Illustration: moon
+Author: Dilan (Age 5)
+Illustration: garden
 
 The story begins here.
+A single line break stays a line break.
 
-Continue with another paragraph.
+A blank line starts a new paragraph.
 ```
 
-Supported built-in illustrations are `moon`, `rocket`, and `garden`; the
-compiler falls back to a friendly star.
+`Summary:` is optional; without it, the story card shows the first part of the
+story. Supported illustrations are `garden`, `beach`, `mushroom`, and
+`waterfall`; anything else falls back to a friendly star.
 
 ## Build and test
 

@@ -17,7 +17,8 @@ STORIES_DIR = ROOT / "stories"
 TEMPLATES_DIR = ROOT / "templates"
 SRC_DIR = ROOT / "src"
 DEFAULT_OUTPUT = ROOT / "dist"
-REQUIRED_METADATA = {"title", "author", "summary", "illustration"}
+REQUIRED_METADATA = {"title", "author", "illustration"}
+SUMMARY_LENGTH = 140
 
 
 @dataclass(frozen=True)
@@ -41,6 +42,13 @@ def slugify(filename: str) -> str:
     if not slug or slug in {".", ".."}:
         raise ValueError(f"Story filename cannot be converted to a safe slug: {filename!r}")
     return slug
+
+
+def summarize(paragraphs: tuple[str, ...], limit: int = SUMMARY_LENGTH) -> str:
+    text = " ".join(" ".join(paragraphs).split())
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0].rstrip(" .,!") + "…"
 
 
 def parse_story(path: Path) -> Story:
@@ -70,7 +78,7 @@ def parse_story(path: Path) -> Story:
         slug=slugify(path.stem),
         title=metadata["title"],
         author=metadata["author"],
-        summary=metadata["summary"],
+        summary=metadata.get("summary") or summarize(paragraphs),
         illustration=metadata["illustration"].lower(),
         paragraphs=paragraphs,
     )
@@ -89,23 +97,36 @@ def load_stories(directory: Path = STORIES_DIR) -> list[Story]:
 def illustration_svg(kind: str, label: str) -> str:
     safe_label = html.escape(label, quote=True)
     drawings = {
-        "moon": """
-          <circle cx=\"66\" cy=\"54\" r=\"31\" fill=\"#ffd66b\"/>
-          <circle cx=\"78\" cy=\"45\" r=\"28\" fill=\"#eee6ff\"/>
-          <path d=\"M24 82c7-18 30-26 42-10 9-12 34-9 40 11H24Z\" fill=\"#78a9c9\"/>
-          <g fill=\"#ff8178\"><circle cx=\"28\" cy=\"26\" r=\"4\"/><path d=\"m103 25 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z\"/></g>
-          <path d=\"M54 69c0-13 7-20 16-20s16 7 16 20v27H54Z\" fill=\"#694b78\"/>
-          <circle cx=\"64\" cy=\"68\" r=\"3\" fill=\"#fff\"/><circle cx=\"76\" cy=\"68\" r=\"3\" fill=\"#fff\"/>
+        "beach": """
+          <circle cx=\"100\" cy=\"28\" r=\"14\" fill=\"#ffd66b\"/>
+          <path d=\"M0 70q16-8 32 0t32 0 32 0 32 0v58H0Z\" fill=\"#5ea4cf\"/>
+          <path d=\"M0 92q32-14 64-4t64-6v46H0Z\" fill=\"#f3d38b\"/>
+          <path d=\"M38 98V78h6v6h6v-6h6v6h6v-6h6v20Z\" fill=\"#e8ad39\" stroke=\"#26334a\" stroke-width=\"3\" stroke-linejoin=\"round\"/>
+          <path d=\"M53 78V64l10 4-10 4\" fill=\"#ff8178\" stroke=\"#26334a\" stroke-width=\"2\" stroke-linejoin=\"round\"/>
+          <g fill=\"#fff\" stroke=\"#26334a\" stroke-width=\"2.5\">
+            <ellipse cx=\"93\" cy=\"77\" rx=\"2.5\" ry=\"7\"/><ellipse cx=\"100\" cy=\"77\" rx=\"2.5\" ry=\"7\"/>
+            <ellipse cx=\"96\" cy=\"102\" rx=\"10\" ry=\"8\"/><circle cx=\"96\" cy=\"89\" r=\"7\"/>
+          </g>
         """,
-        "rocket": """
-          <path d=\"M56 91c-11 8-19 4-20-7 8-2 14-1 20 7Z\" fill=\"#ff8178\"/>
-          <path d=\"M60 96c-5 15 2 19 11 3-5-2-7-3-11-3Z\" fill=\"#ffd66b\"/>
-          <path d=\"M53 74 35 92l-1-27 16-14Z\" fill=\"#5ea4cf\"/>
-          <path d=\"m76 74 18 18 1-27-16-14Z\" fill=\"#5ea4cf\"/>
-          <path d=\"M64 18c-15 19-22 45-10 67h20c12-22 5-48-10-67Z\" fill=\"#fff\" stroke=\"#26334a\" stroke-width=\"4\"/>
-          <circle cx=\"64\" cy=\"49\" r=\"10\" fill=\"#7ed5d0\" stroke=\"#26334a\" stroke-width=\"4\"/>
-          <path d=\"M64 18c-5 7-9 14-12 22h24c-3-8-7-15-12-22Z\" fill=\"#ff8178\"/>
-          <g fill=\"#ffd66b\"><path d=\"m22 24 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z\"/><circle cx=\"107\" cy=\"46\" r=\"4\"/></g>
+        "mushroom": """
+          <path d=\"M10 112h108\" stroke=\"#77c68f\" stroke-width=\"10\" stroke-linecap=\"round\"/>
+          <path d=\"M54 72h20l4 36H50Z\" fill=\"#fff6e8\" stroke=\"#26334a\" stroke-width=\"3\" stroke-linejoin=\"round\"/>
+          <path d=\"M60 108V95q4-7 8 0v13\" fill=\"#694b78\"/>
+          <path d=\"M24 74q2-42 40-42t40 42Z\" fill=\"#ff8178\" stroke=\"#26334a\" stroke-width=\"3\" stroke-linejoin=\"round\"/>
+          <g fill=\"#fff\"><circle cx=\"46\" cy=\"56\" r=\"6\"/><circle cx=\"68\" cy=\"44\" r=\"5\"/><circle cx=\"84\" cy=\"62\" r=\"5\"/></g>
+          <path d=\"M52 16l6 6 6-10 6 10 6-6-2 12H54Z\" fill=\"#ffd66b\" stroke=\"#26334a\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>
+          <path d=\"M96 96h8v12h-8Z\" fill=\"#fff6e8\" stroke=\"#26334a\" stroke-width=\"2.5\"/>
+          <path d=\"M88 97q12-16 24 0Z\" fill=\"#7ed5a3\" stroke=\"#26334a\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>
+        """,
+        "waterfall": """
+          <path d=\"M8 20h44v64H8ZM76 20h44v64H76Z\" fill=\"#a98d7a\"/>
+          <path d=\"M8 20h44M76 20h44\" stroke=\"#77c68f\" stroke-width=\"8\" stroke-linecap=\"round\"/>
+          <path d=\"M44 18h40v72H44Z\" fill=\"#7fc3e8\"/>
+          <path d=\"M54 26v56M64 24v60M74 26v56\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".8\"/>
+          <path d=\"M0 88q32-8 64 0t64 0v40H0Z\" fill=\"#5ea4cf\"/>
+          <g fill=\"#78849a\"><ellipse cx=\"28\" cy=\"98\" rx=\"12\" ry=\"6\"/><ellipse cx=\"100\" cy=\"102\" rx=\"10\" ry=\"5\"/></g>
+          <g fill=\"#fff\"><circle cx=\"46\" cy=\"92\" r=\"3\"/><circle cx=\"84\" cy=\"91\" r=\"3\"/><circle cx=\"64\" cy=\"99\" r=\"2.5\"/></g>
+          <path d=\"m106 6 3 6 6 3-6 3-3 6-3-6-6-3 6-3Z\" fill=\"#ffd66b\"/>
         """,
         "garden": """
           <path d=\"M17 94c20-8 32-8 47 0 16-8 31-8 47 0v20H17Z\" fill=\"#77c68f\"/>
@@ -173,7 +194,10 @@ def build(output_dir: Path = DEFAULT_OUTPUT) -> list[Story]:
             f'<a class="read-link" href="stories/{story.slug}.html">Read story</a>'
             "</article>"
         )
-        body = "\n".join(f"<p>{html.escape(paragraph)}</p>" for paragraph in story.paragraphs)
+        body = "\n".join(
+            f"<p>{html.escape(paragraph).replace(chr(10), '<br>' + chr(10))}</p>"
+            for paragraph in story.paragraphs
+        )
         story_main = render(
             story_template,
             illustration=art,
@@ -200,8 +224,8 @@ def build(output_dir: Path = DEFAULT_OUTPUT) -> list[Story]:
     )
     home = render(
         base,
-        title="Dilan Stories | Little tales, big imagination",
-        description="Playful, child-friendly stories written by Dilan.",
+        title="Dilan's Story Notebook",
+        description="Stories written by Dilan, typed up together and published so he stays excited to write more.",
         root=".",
         main=home_main,
     )
